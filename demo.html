@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>CareCall Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f2efe6;
+        --panel: #fffdf8;
+        --panel-2: #f7f3e9;
+        --ink: #1e2620;
+        --ink-soft: #4c584f;
+        --line: #ddd6c4;
+        --green: #17603c;
+        --green-deep: #0f4630;
+        --green-soft: #e2efe4;
+        --amber: #d98a06;
+        --amber-soft: #fbeecd;
+        --red: #bf2318;
+        --red-deep: #931a10;
+        --red-soft: #fbe7e3;
+        --wa-bg: #e9e2d0;
+        --wa-in: #ffffff;
+        --wa-out: #d9f0c0;
+        --shadow: 0 10px 30px rgba(30, 40, 30, .10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10150f;
+          --panel: #1a201a;
+          --panel-2: #222a21;
+          --ink: #edf1e8;
+          --ink-soft: #a9b5a6;
+          --line: #39422f;
+          --green: #57b981;
+          --green-deep: #8fd6ab;
+          --green-soft: #22392a;
+          --amber: #f0b64a;
+          --amber-soft: #3d2f14;
+          --red: #ff7a6b;
+          --red-deep: #ffb0a5;
+          --red-soft: #42221d;
+          --wa-bg: #141a13;
+          --wa-in: #232b22;
+          --wa-out: #274a2c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hind", system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.5;
+      }
+      h1, h2, h3, .display { font-family: "Baloo 2", "Hind", sans-serif; }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- header ---------- */
+      header.intro { padding: 10px 2px 18px; }
+      header.intro h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 0 0 6px; font-weight: 800; }
+      header.intro h1 .accent { color: var(--green); }
+      header.intro p.tag { font-size: clamp(17px, 2.4vw, 20px); color: var(--ink-soft); margin: 0 0 14px; max-width: 62ch; }
+      .demo-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+      .demo-steps span {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 14px; font-size: 15px; font-weight: 600;
+      }
+      .demo-steps b { color: var(--green); }
+
+      /* ---------- checker test box ---------- */
+      .checker-box { border: 2px solid var(--green); background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 18px; }
+      .checker-box h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+      .checker-box h2 span { color: var(--green); }
+      .checker-box p.lead { margin: 0 0 14px; color: var(--ink-soft); font-size: 16px; max-width: 72ch; }
+      .checker-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+      .checker-input-wrap { flex: 1 1 280px; display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+      .checker-input-wrap .prefix { padding: 0 12px; font-weight: 700; background: var(--panel-2); align-self: stretch; display: flex; align-items: center; border-right: 1px solid var(--line); }
+      .checker-input-wrap input { flex: 1; border: none !important; font-size: 20px !important; letter-spacing: .08em; font-weight: 700; padding: 12px !important; outline: none; background: transparent !important; }
+      .checker-input-wrap input:focus { outline: none; }
+      .checker-box .btn { min-height: 52px; }
+      .checker-status { margin-top: 12px; font-size: 15.5px; font-weight: 600; min-height: 24px; }
+      .checker-status.ok { color: var(--green-deep); }
+      .checker-status.err { color: var(--red-deep); }
+      .checker-hints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .checker-hints button { border: 1px dashed var(--line); background: var(--panel-2); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+      .active-num { display: none; margin-top: 12px; background: var(--green-soft); border: 1px solid var(--green); border-radius: 12px; padding: 10px 14px; font-size: 15.5px; }
+      .active-num.on { display: block; }
+      .active-num b { font-size: 17px; }
+
+      /* ---------- stage layout ---------- */
+      .stage { display: grid; grid-template-columns: 370px minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+      @media (max-width: 1080px) { .stage { grid-template-columns: 1fr 1fr; } .panel-family { grid-column: 1 / -1; } }
+      @media (max-width: 700px) { .stage { grid-template-columns: 1fr; } }
+      .panel {
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .panel-head { padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+      .panel-head h2 { margin: 0; font-size: 21px; font-weight: 700; }
+      .panel-head p { margin: 2px 0 0; color: var(--ink-soft); font-size: 15px; }
+      .panel-body { padding: 16px 18px 18px; }
+
+      /* ---------- call panel ---------- */
+      .call-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .avatar {
+        width: 52px; height: 52px; border-radius: 50%; flex: none;
+        background: var(--green); color: #fff; display: grid; place-items: center;
+      }
+      .avatar svg { width: 26px; height: 26px; }
+      .call-top .who { flex: 1; min-width: 0; }
+      .call-top .who b { display: block; font-size: 19px; line-height: 1.2; }
+      .call-top .who span { color: var(--ink-soft); font-size: 15px; }
+      .call-state {
+        font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+        padding: 5px 10px; border-radius: 999px; background: var(--panel-2); color: var(--ink-soft); border: 1px solid var(--line);
+      }
+      .call-state.live { background: var(--green-soft); color: var(--green-deep); border-color: var(--green); }
+      .call-state.emg { background: var(--red-soft); color: var(--red-deep); border-color: var(--red); }
+      .transcript {
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px;
+        height: 300px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      }
+      .transcript .empty { color: var(--ink-soft); text-align: center; margin: auto; font-size: 16px; padding: 0 12px; }
+      .msg { max-width: 88%; padding: 9px 13px; border-radius: 14px; font-size: 16.5px; line-height: 1.45; }
+      .msg small { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; opacity: .75; margin-bottom: 2px; }
+      .msg.ai { background: var(--green-soft); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
+      .msg.parent { background: var(--amber-soft); color: var(--ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+      .msg.sys { background: transparent; color: var(--ink-soft); align-self: center; text-align: center; font-size: 14.5px; max-width: 100%; padding: 2px 8px; }
+      .msg.alertline { background: var(--red-soft); color: var(--red-deep); align-self: center; text-align: center; font-weight: 600; }
+      .speaking { display: none; align-items: center; gap: 8px; margin-top: 10px; color: var(--green-deep); font-weight: 600; font-size: 15px; }
+      .speaking.on { display: flex; }
+      .speaking .bars { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; }
+      .speaking .bars i { width: 4px; background: var(--green); border-radius: 2px; animation: eq 0.7s ease-in-out infinite; }
+      .speaking .bars i:nth-child(2) { animation-delay: .15s; } .speaking .bars i:nth-child(3) { animation-delay: .3s; } .speaking .bars i:nth-child(4) { animation-delay: .45s; }
+      @keyframes eq { 0%, 100% { height: 5px; } 50% { height: 16px; } }
+      @media (prefers-reduced-motion: reduce) { .speaking .bars i { animation: none; height: 10px; } }
+
+      .scenario-row { display: grid; gap: 9px; margin-top: 14px; }
+      .btn {
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 12px; padding: 11px 14px; font-size: 16.5px; font-weight: 600;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px;
+        transition: transform .08s ease, background .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn svg { width: 20px; height: 20px; flex: none; }
+      .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+      .btn.primary:hover { background: var(--green-deep); }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #0d1f14; } .btn.primary:hover { background: var(--green); } }
+      .btn.ghost { background: var(--panel-2); }
+      .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+      .btn.danger:hover { background: var(--red-deep); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .reply-label { font-size: 14px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); margin: 16px 0 8px; }
+      .replies { display: grid; gap: 9px; }
+      .replies .btn { justify-content: flex-start; text-align: left; background: var(--amber-soft); border-color: var(--amber); color: var(--ink); font-weight: 600; }
+      .replies .btn:hover { filter: brightness(1.03); }
+      .replies .btn.yes { background: var(--green-soft); border-color: var(--green); }
+      .replies .btn.no { background: var(--panel-2); border-color: var(--line); }
+      .call-actions { display: flex; gap: 9px; margin-top: 14px; flex-wrap: wrap; }
+      .call-actions .btn { flex: 1; min-width: 130px; }
+      .mic-note { font-size: 14px; color: var(--ink-soft); margin-top: 8px; min-height: 20px; }
+      .mic-note.listening { color: var(--red); font-weight: 600; }
+      .countdown { display: none; margin-top: 12px; }
+      .countdown.on { display: block; }
+      .countdown p { margin: 0 0 6px; font-weight: 700; color: var(--red-deep); font-size: 15.5px; }
+      .countdown .track { height: 10px; background: var(--red-soft); border-radius: 999px; overflow: hidden; }
+      .countdown .fill { height: 100%; width: 100%; background: var(--red); border-radius: 999px; transition: width .2s linear; }
+
+      /* ---------- dashboard ---------- */
+      .emg-banner {
+        display: none; background: var(--red); color: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      }
+      .emg-banner.on { display: block; animation: pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(191, 35, 24, .45); } 50% { box-shadow: 0 0 0 10px rgba(191, 35, 24, 0); } }
+      @media (prefers-reduced-motion: reduce) { .emg-banner.on { animation: none; } }
+      .emg-banner b { font-family: "Baloo 2", sans-serif; font-size: 20px; display: block; }
+      .emg-banner p { margin: 3px 0 0; font-size: 15.5px; }
+      .parent-card { display: flex; gap: 14px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; }
+      .parent-card .pic {
+        width: 58px; height: 58px; border-radius: 50%; flex: none; background: var(--amber-soft);
+        border: 2px solid var(--amber); display: grid; place-items: center; font-family: "Baloo 2", sans-serif;
+        font-size: 24px; font-weight: 800; color: var(--amber);
+      }
+      .parent-card b { font-size: 20px; display: block; line-height: 1.2; }
+      .parent-card span { color: var(--ink-soft); font-size: 15px; }
+      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+      @media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+      .tile { border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; background: var(--panel); }
+      .tile .t-label { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+      .tile .t-label svg { width: 16px; height: 16px; }
+      .tile .t-value { font-family: "Baloo 2", sans-serif; font-size: 19px; font-weight: 700; margin-top: 3px; }
+      .tile.done { background: var(--green-soft); border-color: var(--green); }
+      .tile.done .t-value { color: var(--green-deep); }
+      .tile.warn { background: var(--amber-soft); border-color: var(--amber); }
+      .tile.bad { background: var(--red-soft); border-color: var(--red); }
+      .tile.bad .t-value { color: var(--red-deep); }
+      .dash-h { font-family: "Baloo 2", sans-serif; font-size: 18px; margin: 20px 0 8px; }
+      .med-row, .contact-row { display: flex; align-items: center; gap: 11px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; margin-bottom: 8px; background: var(--panel); }
+      .med-row .ic, .contact-row .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--green-soft); color: var(--green-deep); }
+      .med-row .ic svg, .contact-row .ic svg { width: 20px; height: 20px; }
+      .med-row b, .contact-row b { display: block; font-size: 16.5px; line-height: 1.25; }
+      .med-row span, .contact-row span { color: var(--ink-soft); font-size: 14.5px; }
+      .med-row .spacer, .contact-row .spacer { flex: 1; }
+      .chip { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-soft); white-space: nowrap; }
+      .chip.done { background: var(--green); border-color: var(--green); color: #fff; }
+      @media (prefers-color-scheme: dark) { .chip.done { color: #0d1f14; } }
+      .chip.alerted { background: var(--red); border-color: var(--red); color: #fff; }
+      .log { list-style: none; margin: 0; padding: 0; }
+      .log li { display: flex; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--line); font-size: 15.5px; }
+      .log li:last-child { border-bottom: none; }
+      .log time { color: var(--ink-soft); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .log li.emg { color: var(--red-deep); font-weight: 600; }
+
+      /* ---------- family phone ---------- */
+      .phone {
+        background: #111; border-radius: 34px; padding: 10px; box-shadow: var(--shadow); max-width: 330px; margin: 0 auto;
+      }
+      @media (prefers-color-scheme: dark) { .phone { background: #000; border: 1px solid var(--line); } }
+      .phone-screen { background: var(--wa-bg); border-radius: 26px; overflow: hidden; position: relative; min-height: 480px; display: flex; flex-direction: column; }
+      .wa-head { background: var(--green-deep); color: #fff; padding: 12px 14px; display: flex; gap: 10px; align-items: center; }
+      @media (prefers-color-scheme: dark) { .wa-head { background: #1d2b20; } }
+      .wa-head .pic { width: 38px; height: 38px; border-radius: 50%; background: var(--green); display: grid; place-items: center; flex: none; }
+      .wa-head .pic svg { width: 20px; height: 20px; }
+      .wa-head b { display: block; font-size: 16.5px; line-height: 1.2; }
+      .wa-head span { font-size: 13px; opacity: .85; }
+      .wa-chat { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; max-height: 430px; }
+      .wa-msg { max-width: 88%; background: var(--wa-in); color: var(--ink); border-radius: 10px; padding: 9px 11px; font-size: 15px; line-height: 1.45; box-shadow: 0 1px 2px rgba(0,0,0,.12); align-self: flex-start; }
+      .wa-msg .from { font-size: 12.5px; font-weight: 700; color: var(--green-deep); display: block; margin-bottom: 2px; }
+      .wa-msg .when { display: block; text-align: right; font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+      .wa-msg.alert { background: var(--red-soft); border: 1.5px solid var(--red); align-self: stretch; max-width: 100%; }
+      .wa-msg.alert .from { color: var(--red-deep); }
+      .wa-day { align-self: center; background: var(--panel); color: var(--ink-soft); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); }
+      .incoming {
+        position: absolute; inset: 0; background: rgba(10, 20, 12, .96); color: #fff; display: none;
+        flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 3;
+      }
+      .incoming.on { display: flex; }
+      .incoming .ring-pic { width: 84px; height: 84px; border-radius: 50%; background: var(--red); display: grid; place-items: center; margin-bottom: 16px; animation: ringpulse 1.2s ease-in-out infinite; }
+      .incoming .ring-pic svg { width: 40px; height: 40px; }
+      @keyframes ringpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+      @media (prefers-reduced-motion: reduce) { .incoming .ring-pic { animation: none; } }
+      .incoming b { font-family: "Baloo 2", sans-serif; font-size: 23px; }
+      .incoming p { margin: 4px 0 22px; opacity: .85; font-size: 15.5px; }
+      .incoming .row { display: flex; gap: 26px; }
+      .incoming button { width: 62px; height: 62px; border-radius: 50%; border: none; display: grid; place-items: center; color: #fff; }
+      .incoming button svg { width: 28px; height: 28px; }
+      .incoming .accept { background: #2fbf5a; }
+      .incoming .decline { background: var(--red); }
+      .incoming .lbl { font-size: 12.5px; margin-top: 6px; opacity: .85; }
+
+      /* ---------- flow strip ---------- */
+      .flow { margin-top: 20px; }
+      .flow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      @media (max-width: 700px) { .flow-steps { grid-template-columns: repeat(2, 1fr); } }
+      .flow-step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; }
+      .flow-step b { font-family: "Baloo 2", sans-serif; font-size: 17px; display: block; }
+      .flow-step b .n { color: var(--amber); margin-right: 6px; }
+      .flow-step span { color: var(--ink-soft); font-size: 14.5px; }
+
+      /* ---------- setup ---------- */
+      .setup { margin-top: 20px; }
+      .setup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 900px) { .setup-grid { grid-template-columns: 1fr; } }
+      fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px; margin: 0; background: var(--panel-2); }
+      legend { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 16.5px; padding: 0 6px; }
+      label { display: block; font-size: 14px; font-weight: 600; color: var(--ink-soft); margin: 9px 0 4px; }
+      label:first-of-type { margin-top: 2px; }
+      input[type="text"], input[type="tel"], input[type="number"] {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+        font: inherit; font-size: 16px; background: var(--panel); color: var(--ink);
+      }
+      .setup-foot { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+      .setup-note { color: var(--green-deep); font-weight: 600; font-size: 15.5px; }
+      footer.closing { text-align: center; padding: 34px 10px 6px; }
+      footer.closing p { font-family: "Baloo 2", sans-serif; font-size: clamp(19px, 3vw, 25px); font-weight: 700; margin: 0; }
+      footer.closing span { color: var(--ink-soft); font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <h1>CareCall <span class="accent">— Working Prototype</span></h1>
+        <p class="tag">Buzurg maa-baap ke liye sirf awaaz wala saathi. No app. No smartphone. Bas ek phone call — dawai ki yaad, roz ka haal-chaal, aur mushkil me family ko turant alert. <b>Checker ke liye: koi bhi random 10-digit number daal ke pura demo check karo.</b></p>
+        <div class="demo-steps">
+          <span><b>1.</b> Upar koi bhi 10-digit number daalo</span>
+          <span><b>2.</b> Neeche koi ek call start karo</span>
+          <span><b>3.</b> Dashboard aur family ke phone par live result dekho</span>
+        </div>
+      </header>
+
+      <!-- ============ CHECKER TEST BOX ============ -->
+      <section class="checker-box" aria-label="Checker ke liye 10 digit number test">
+        <h2>Checker / Judge ke liye — <span>Koi Bhi 10-Digit Number Daal ke Test Karo</span></h2>
+        <p class="lead">Asli number hona zaruri <b>nahi</b> hai. Koi bhi random 10-digit number chalega — OTP nahi aayega, koi asli call nahi jayegi. Jo number daaloge, demo call aur emergency alert <b>usi number par</b> dikhega, taaki aap khud check kar sako ki system kaam kar raha hai.</p>
+        <div class="checker-row">
+          <div class="checker-input-wrap">
+            <span class="prefix">+91</span>
+            <input type="tel" id="testNumber" inputmode="numeric" autocomplete="off" placeholder="98765 43210 — koi bhi 10 digit" maxlength="13" aria-label="10 digit mobile number" />
+          </div>
+          <button class="btn ghost" id="btnRandomNum" type="button">🎲 Random Number Bharo</button>
+          <button class="btn primary" id="btnTestStart" type="button">Is Number Par Test Shuru Karo →</button>
+        </div>
+        <div class="checker-hints">
+          <span style="font-size:14px;color:var(--ink-soft);font-weight:600;align-self:center;">Try karo — sab chalenge:</span>
+          <button type="button" class="hint-num">9999999999</button>
+          <button type="button" class="hint-num">1234567890</button>
+          <button type="button" class="hint-num">9876543210</button>
+          <button type="button" class="hint-num">8888888888</button>
+        </div>
+        <p class="checker-status" id="testStatus" role="status"></p>
+        <div class="active-num" id="activeNumBox">
+          ✅ <b>Test number active hai: <span id="activeNumText">+91 98765 43210</span></b> — Ab neeche <b>Roz ka Check-in Call</b> ya <b>Emergency Demo</b> dabao. Call isi number par jaati hui dikhegi aur alert bhi isi number par aayega. Number badalna ho to upar naya number daal ke dobara Test Shuru Karo dabao.
+        </div>
+      </section>
+
+      <main class="stage">
+        <!-- ============ CALL PANEL ============ -->
+        <section class="panel" aria-label="Parent side call demo">
+          <div class="panel-head">
+            <h2>Parent ki taraf — Phone Call</h2>
+            <p>Ye wohi call hai jo <span id="parentNameHead">Kamla Devi</span> ko aayegi. Parent ko kuch dabana nahi padta — sirf bolna hai.</p>
+          </div>
+          <div class="panel-body">
+            <div class="call-top">
+              <div class="avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div class="who">
+                <b>CareCall</b>
+                <span id="callSub">Call nahi chal rahi</span>
+              </div>
+              <span class="call-state" id="callState">Idle</span>
+            </div>
+
+            <div class="transcript" id="transcript" aria-live="polite">
+              <p class="empty">Call start karte hi yahan puri baat-cheet dikhegi — bilkul waise jaise parent sunega aur bolega.</p>
+            </div>
+
+            <div class="speaking" id="speakingBar">
+              <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              CareCall bol raha hai…
+            </div>
+
+            <div id="idleControls">
+              <div class="scenario-row">
+                <button class="btn primary" id="btnCheckin" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  Roz ka Check-in Call
+                </button>
+                <button class="btn ghost" id="btnReminder" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a2 2 0 0 0 3 0"/><path d="M3.6 9.7a8.5 8.5 0 1 1 16.8 0c0 3 1 4.6 1.7 5.8a1.6 1.6 0 0 1-1.4 2.5H3.2a1.6 1.6 0 0 1-1.4-2.5c.7-1.2 1.8-2.8 1.8-5.8"/></svg>
+                  Dawai Reminder Call
+                </button>
+                <button class="btn danger" id="btnEmergency" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  Emergency Demo — “Main gir gayi”
+                </button>
+              </div>
+            </div>
+
+            <div id="liveControls" hidden>
+              <p class="reply-label" id="replyLabel">Parent kya bolega? Ek chuno — ya mic se khud bolo</p>
+              <div class="replies" id="replies"></div>
+              <div class="countdown" id="countdown">
+                <p>Jawab nahi mila to <span id="cdNum">6</span> second me alert apne aap bhej diya jayega…</p>
+                <div class="track"><div class="fill" id="cdFill"></div></div>
+              </div>
+              <div class="call-actions">
+                <button class="btn ghost" id="btnMic" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                  Mic se bolo
+                </button>
+                <button class="btn ghost" id="btnVoice" type="button" aria-pressed="true">Awaaz: On</button>
+                <button class="btn ghost" id="btnEnd" type="button">Call Kato</button>
+              </div>
+              <p class="mic-note" id="micNote"></p>
+              <button class="btn danger" id="btnEmgNow" type="button" style="width:100%; margin-top:6px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                Parent bolega: “Main gir gayi — madad karo!”
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ DASHBOARD ============ -->
+        <section class="panel" aria-label="Family dashboard">
+          <div class="panel-head">
+            <h2>Family Dashboard</h2>
+            <p>Jo CareCall sunta hai, wahi yahan live update hota hai — beta-beti ko bas yahi dekhna hai.</p>
+          </div>
+          <div class="panel-body">
+            <div class="emg-banner" id="emgBanner" role="alert">
+              <b>EMERGENCY ALERT BHEJ DIYA GAYA</b>
+              <p id="emgBannerText"></p>
+            </div>
+
+            <div class="parent-card">
+              <div class="pic" id="parentInitial">K</div>
+              <div>
+                <b id="parentNameDash">Kamla Devi</b>
+                <span id="parentMetaDash">78 saal • Jaipur • Akele rehti hain</span>
+              </div>
+            </div>
+
+            <div class="tiles">
+              <div class="tile" id="tileDawai">
+                <div class="t-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a5.3 5.3 0 0 1 7.5-7.5l7 7a5.3 5.3 0 0 1-7.5 7.5Z"/><path d="m7 10 7 7"/></svg>
+                  Dawai
+                </div>
+                <div class="t-value" id="valDawai">Baaki hai</div>
+              </div>
+              <div class="tile" id="tileKhana">
+                <div class="t-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  Khana
+                </div>
+                <div class="t-value" id="valKhana">Baaki hai</div>
+              </div>
+              <div class="tile" id="tileMood">
+                <div class="t-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+                  Mood / Haal
+                </div>
+                <div class="t-value" id="valMood">Pata nahi</div>
+              </div>
+              <div class="tile" id="tileCall">
+                <div class="t-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Aakhri Call
+                </div>
+                <div class="t-value" id="valCall">—</div>
+              </div>
+            </div>
+
+            <h3 class="dash-h">Dawai ka Schedule</h3>
+            <div id="medList"></div>
+            <button class="btn ghost" id="btnMedReminder" type="button" style="width:100%;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a2 2 0 0 0 3 0"/><path d="M3.6 9.7a8.5 8.5 0 1 1 16.8 0c0 3 1 4.6 1.7 5.8a1.6 1.6 0 0 1-1.4 2.5H3.2a1.6 1.6 0 0 1-1.4-2.5c.7-1.2 1.8-2.8 1.8-5.8"/></svg>
+              Abhi Reminder Call Karo
+            </button>
+
+            <h3 class="dash-h">Emergency Contacts</h3>
+            <div id="contactList"></div>
+
+            <h3 class="dash-h">Aaj ka Log</h3>
+            <ul class="log" id="logList">
+              <li><time>—</time><span>Abhi tak koi call nahi. Pehli demo call ka intezaar hai.</span></li>
+            </ul>
+
+            <button class="btn ghost" id="btnReset" type="button" style="width:100%; margin-top:16px;">Demo Reset Karo</button>
+          </div>
+        </section>
+
+        <!-- ============ FAMILY PHONE ============ -->
+        <section class="panel panel-family" aria-label="Family member phone">
+          <div class="panel-head">
+            <h2>Family ka Phone</h2>
+            <p>Alert aur roz ki report <span id="contactNameHead">Rohit</span> ke phone par aise aayegi — demo me yahi phone “bajega”. Upar daala gaya test number yahan alert me dikhega.</p>
+          </div>
+          <div class="panel-body">
+            <div class="phone">
+              <div class="phone-screen">
+                <div class="wa-head">
+                  <div class="pic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+                  </div>
+                  <div>
+                    <b>CareCall Family</b>
+                    <span>WhatsApp • online</span>
+                  </div>
+                </div>
+                <div class="wa-chat" id="waChat">
+                  <span class="wa-day">AAJ</span>
+                  <div class="wa-msg">
+                    <span class="from">CareCall</span>
+                    Namaste! Main CareCall. <span class="pname">Kamla Devi</span> ki roz ki report aur koi bhi emergency alert yahin aayega.
+                    <span class="when">subah</span>
+                  </div>
+                </div>
+                <div class="incoming" id="incoming">
+                  <div class="ring-pic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </div>
+                  <b>CareCall Emergency</b>
+                  <p id="incomingText">Kamla Devi ko madad chahiye</p>
+                  <div class="row">
+                    <div>
+                      <button class="decline" id="btnDecline" type="button" aria-label="Call kaato">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(135deg);"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </button>
+                      <div class="lbl">Kaato</div>
+                    </div>
+                    <div>
+                      <button class="accept" id="btnAccept" type="button" aria-label="Call uthao">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </button>
+                      <div class="lbl">Uthao</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ============ FLOW ============ -->
+      <section class="panel flow" aria-label="How it works">
+        <div class="panel-head">
+          <h2>Andar Kaise Kaam Karta Hai</h2>
+          <p>Ek hi seedha flow — yahi is prototype ka pura engine hai.</p>
+        </div>
+        <div class="panel-body">
+          <div class="flow-steps">
+            <div class="flow-step"><b><span class="n">1</span>Awaaz In</b><span>Parent sirf bolta hai. Browser ka Hindi speech-to-text (hi-IN) use hota hai — koi app nahi.</span></div>
+            <div class="flow-step"><b><span class="n">2</span>Samajh (Intent)</b><span>System sirf 4 baatein pakadta hai: dawai li, khana khaya, theek hai — ya EMERGENCY.</span></div>
+            <div class="flow-step"><b><span class="n">3</span>Action</b><span>Normal hai to dashboard update + family ko summary. Emergency hai to pehle confirm, phir turant alert.</span></div>
+            <div class="flow-step"><b><span class="n">4</span>Awaaz Wapas</b><span>CareCall Hindi me bolkar jawab deta hai aur parent ko shaant rakhta hai.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETUP ============ -->
+      <section class="panel setup" aria-label="Family setup">
+        <div class="panel-head">
+          <h2>Family Setup</h2>
+          <p>Family ek baar ye bhar de — phir CareCall khud call karega. Kuch badlo to dashboard aur call dono me turant dikhega.</p>
+        </div>
+        <div class="panel-body">
+          <form id="setupForm">
+            <div class="setup-grid">
+              <fieldset>
+                <legend>Parent ki jaankari</legend>
+                <label for="fName">Naam</label>
+                <input type="text" id="fName" value="Kamla Devi" autocomplete="off" />
+                <label for="fAge">Umar (saal)</label>
+                <input type="number" id="fAge" value="78" min="40" max="110" />
+                <label for="fCity">Sheher</label>
+                <input type="text" id="fCity" value="Jaipur" autocomplete="off" />
+                <label for="fPhone">Phone number (koi bhi 10-digit chalega)</label>
+                <input type="tel" id="fPhone" value="9829000000" inputmode="numeric" placeholder="10-digit number — jaise 9876543210" autocomplete="off" />
+              </fieldset>
+              <fieldset>
+                <legend>Dawai (2 tak)</legend>
+                <label for="fMed1">Dawai 1</label>
+                <input type="text" id="fMed1" value="BP ki goli" autocomplete="off" />
+                <label for="fMed1Time">Time 1</label>
+                <input type="text" id="fMed1Time" value="9:00 AM" autocomplete="off" />
+                <label for="fMed2">Dawai 2</label>
+                <input type="text" id="fMed2" value="Sugar ki goli" autocomplete="off" />
+                <label for="fMed2Time">Time 2</label>
+                <input type="text" id="fMed2Time" value="9:00 PM" autocomplete="off" />
+              </fieldset>
+              <fieldset>
+                <legend>Emergency Contacts (2)</legend>
+                <label for="fC1">Contact 1 — naam</label>
+                <input type="text" id="fC1" value="Rohit" autocomplete="off" />
+                <label for="fC1Phone">Contact 1 — 10-digit number (koi bhi random chalega)</label>
+                <input type="tel" id="fC1Phone" value="9876543210" inputmode="numeric" placeholder="10-digit number" autocomplete="off" />
+                <label for="fC1Rel">Rishta</label>
+                <input type="text" id="fC1Rel" value="Beta" autocomplete="off" />
+                <label for="fC2">Contact 2 — naam</label>
+                <input type="text" id="fC2" value="Priya" autocomplete="off" />
+                <label for="fC2Phone">Contact 2 — 10-digit number</label>
+                <input type="tel" id="fC2Phone" value="9998887776" inputmode="numeric" placeholder="10-digit number" autocomplete="off" />
+                <label for="fC2Rel">Rishta</label>
+                <input type="text" id="fC2Rel" value="Beti" autocomplete="off" />
+              </fieldset>
+            </div>
+            <div class="setup-foot">
+              <button class="btn primary" type="submit">Setup Update Karo</button>
+              <span class="setup-note" id="setupNote" role="status"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <footer class="closing">
+        <p>“Maa-Baap ko technology nahi, bas apno ki awaaz chahiye.”</p>
+        <span>CareCall — Rs. 299/month me family ki peace of mind. Ek pizza se kam, ek jaan se zyada keemti.</span>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= STATE ================= */
+      var S = {
+        parent: { name: "Kamla Devi", short: "Kamla ji", dev: "कमला जी", age: 78, city: "Jaipur", phone: "+91 98290 00000" },
+        testNumber: "9829000000",
+        meds: [
+          { name: "BP ki goli", time: "9:00 AM", dev: "बीपी की गोली", taken: false },
+          { name: "Sugar ki goli", time: "9:00 PM", dev: "शुगर की गोली", taken: false }
+        ],
+        contacts: [
+          { name: "Rohit", rel: "Beta", phone: "9876543210" },
+          { name: "Priya", rel: "Beti", phone: "9998887776" }
+        ],
+        status: { dawai: "pending", khana: "pending", mood: "pending" },
+        call: { active: false, mode: null, awaiting: null, seconds: 0, timer: null, cdTimer: null, cdLeft: 0, alertSent: false, ended: false },
+        voice: true,
+        logStarted: false
+      };
+
+      /* ================= HELPERS ================= */
+      function $(id) { return document.getElementById(id); }
+      function nowTime() {
+        return new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function firstName() { return S.contacts[0].name; }
+      function cleanDigits(v) {
+        var d = String(v || "").replace(/\D/g, "");
+        if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
+        if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
+        return d;
+      }
+      function isValid10(v) { return cleanDigits(v).length === 10; }
+      function formatPhone(v) {
+        var d = cleanDigits(v);
+        if (d.length !== 10) return String(v || "");
+        return "+91 " + d.slice(0, 5) + " " + d.slice(5);
+      }
+      function activeTestFormatted() { return formatPhone(S.testNumber || S.parent.phone); }
+
+      /* ================= SPEECH OUT (TTS) ================= */
+      function pickVoice() {
+        try {
+          var vs = window.speechSynthesis.getVoices();
+          for (var i = 0; i < vs.length; i++) { if (/^hi(-|_)/i.test(vs[i].lang)) return vs[i]; }
+          for (var j = 0; j < vs.length; j++) { if (/hindi/i.test(vs[j].name)) return vs[j]; }
+        } catch (e) {}
+        return null;
+      }
+      if ("speechSynthesis" in window) { window.speechSynthesis.onvoiceschanged = function () {}; }
+      function speak(devText) {
+        if (!S.voice || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(devText);
+          u.lang = "hi-IN";
+          u.rate = 0.96;
+          var v = pickVoice();
+          if (v) u.voice = v;
+          $("speakingBar").classList.add("on");
+          u.onend = function () { $("speakingBar").classList.remove("on"); };
+          u.onerror = function () { $("speakingBar").classList.remove("on"); };
+          window.speechSynthesis.speak(u);
+        } catch (e) { $("speakingBar").classList.remove("on"); }
+      }
+
+      /* ================= TRANSCRIPT ================= */
+      function clearTranscript() {
+        $("transcript").innerHTML = "";
+      }
+      function addLine(who, label, text, extraClass) {
+        var t = $("transcript");
+        var empty = t.querySelector(".empty");
+        if (empty) empty.remove();
+        var d = document.createElement("div");
+        d.className = "msg " + who + (extraClass ? " " + extraClass : "");
+        if (who === "sys" || extraClass === "alertline") {
+          d.textContent = text;
+        } else {
+          d.innerHTML = "<small>" + esc(label) + "</small>" + esc(text);
+        }
+        t.appendChild(d);
+        t.scrollTop = t.scrollHeight;
+      }
+      function aiSay(roman, dev) {
+        addLine("ai", "CareCall", roman);
+        speak(dev);
+      }
+      function parentSayLine(roman) {
+        addLine("parent", S.parent.name, roman);
+      }
+      function sysLine(text, cls) { addLine("sys", "", text, cls); }
+
+      /* ================= LOG ================= */
+      function logEvent(text, isEmg) {
+        var list = $("logList");
+        if (!S.logStarted) { list.innerHTML = ""; S.logStarted = true; }
+        var li = document.createElement("li");
+        if (isEmg) li.className = "emg";
+        li.innerHTML = "<time>" + nowTime() + "</time><span>" + esc(text) + "</span>";
+        list.insertBefore(li, list.firstChild);
+      }
+
+      /* ================= DASHBOARD ================= */
+      function setTile(tileId, valId, state, text) {
+        var tile = $(tileId);
+        tile.classList.remove("done", "warn", "bad");
+        if (state) tile.classList.add(state);
+        $(valId).textContent = text;
+      }
+      function refreshStatus() {
+        var d = S.status.dawai, k = S.status.khana, m = S.status.mood;
+        setTile("tileDawai", "valDawai", d === "done" ? "done" : (d === "missed" ? "warn" : ""), d === "done" ? "Li hui ✓" : (d === "missed" ? "Baad me legi" : "Baaki hai"));
+        setTile("tileKhana", "valKhana", k === "done" ? "done" : "", k === "done" ? "Khaya ✓" : "Baaki hai");
+        setTile("tileMood", "valMood", m === "done" ? "done" : (m === "bad" ? "bad" : ""), m === "done" ? "Theek hai" : (m === "bad" ? "Emergency!" : "Pata nahi"));
+      }
+      function renderMeds() {
+        var html = "";
+        S.meds.forEach(function (med, i) {
+          html += '<div class="med-row">' +
+            '<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a5.3 5.3 0 0 1 7.5-7.5l7 7a5.3 5.3 0 0 1-7.5 7.5Z"/><path d="m7 10 7 7"/></svg></div>' +
+            "<div><b>" + esc(med.name) + "</b><span>Roz " + esc(med.time) + "</span></div>" +
+            '<div class="spacer"></div>' +
+            '<span class="chip' + (med.taken ? " done" : "") + '" id="medChip' + i + '">' + (med.taken ? "Li hui ✓" : "Baaki") + "</span></div>";
+        });
+        $("medList").innerHTML = html;
+      }
+      function renderContacts(alerted) {
+        var html = "";
+        S.contacts.forEach(function (c) {
+          var ph = c.phone ? formatPhone(c.phone) : "";
+          html += '<div class="contact-row">' +
+            '<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>' +
+            "<div><b>" + esc(c.name) + "</b><span>" + esc(c.rel) + " • " + esc(ph) + " • Emergency contact</span></div>" +
+            '<div class="spacer"></div>' +
+            '<span class="chip' + (alerted ? " alerted" : "") + '">' + (alerted ? "Alert gaya ✓ " + esc(ph) : "Taiyaar") + "</span></div>";
+        });
+        $("contactList").innerHTML = html;
+      }
+      function renderParent() {
+        $("parentNameHead").textContent = S.parent.name;
+        $("parentNameDash").textContent = S.parent.name;
+        $("parentMetaDash").textContent = S.parent.age + " saal • " + S.parent.city + " • " + S.parent.phone;
+        $("parentInitial").textContent = S.parent.name.charAt(0).toUpperCase();
+        $("contactNameHead").textContent = firstName();
+        document.querySelectorAll(".pname").forEach(function (el) { el.textContent = S.parent.name; });
+      }
+
+      /* ================= FAMILY PHONE ================= */
+      function waMessage(html, isAlert) {
+        var chat = $("waChat");
+        var d = document.createElement("div");
+        d.className = "wa-msg" + (isAlert ? " alert" : "");
+        d.innerHTML = '<span class="from">' + (isAlert ? "CareCall — EMERGENCY ALERT" : "CareCall") + "</span>" + html + '<span class="when">' + nowTime() + "</span>";
+        chat.appendChild(d);
+        chat.scrollTop = chat.scrollHeight;
+      }
+      var audioCtx = null, ringTimer = null;
+      function startRing() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var beep = function () {
+            try {
+              var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine"; o.frequency.value = 880;
+              g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+              g.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.05);
+              g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(); o.stop(audioCtx.currentTime + 0.55);
+            } catch (e) {}
+          };
+          beep();
+          ringTimer = setInterval(beep, 1400);
+        } catch (e) {}
+      }
+      function stopRing() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } }
+      var incomingTimer = null;
+      function showIncoming() {
+        $("incomingText").textContent = S.parent.name + " ko madad chahiye — “Main gir gayi”";
+        $("incoming").classList.add("on");
+        startRing();
+        incomingTimer = setTimeout(function () { dismissIncoming(false); }, 9000);
+      }
+      function dismissIncoming(answered) {
+        if (incomingTimer) { clearTimeout(incomingTimer); incomingTimer = null; }
+        if (!$("incoming").classList.contains("on")) return;
+        $("incoming").classList.remove("on");
+        stopRing();
+        var c1 = firstName(), c2 = S.contacts[1] ? S.contacts[1].name : "";
+        var c1ph = S.contacts[0] && S.contacts[0].phone ? formatPhone(S.contacts[0].phone) : activeTestFormatted();
+        var c2ph = S.contacts[1] && S.contacts[1].phone ? formatPhone(S.contacts[1].phone) : "";
+        waMessage(
+          "<b>" + esc(S.parent.name) + "</b> ne kaha: <b>“Main gir gayi, uth nahi pa rahi.”</b><br>" +
+          "Time: " + nowTime() + "<br>" +
+          "Alert number: " + esc(c1ph) + (c2ph ? " aur " + esc(c2ph) : "") + "<br>" +
+          "Test number jo checker ne daala: " + esc(activeTestFormatted()) + "<br>" +
+          "Aakhri haal: Dawai " + (S.status.dawai === "done" ? "li hui" : "abhi baaki") + ", khana " + (S.status.khana === "done" ? "khaya hua" : "abhi baaki") + ".<br>" +
+          (answered ? "Aapne call utha li hai — kripya turant pahunche." : "Missed call — kripya turant call back karein aur pahunche.") +
+          (c2 ? "<br>" + esc(c2) + " (" + esc(c2ph) + ") ko bhi yahi alert bheja gaya hai." : ""),
+          true
+        );
+        logEvent("WhatsApp alert " + c1 + " " + c1ph + (c2 ? " aur " + c2 + " " + c2ph : "") + " ko bheja gaya — test number " + activeTestFormatted(), true);
+      }
+      $("btnAccept").addEventListener("click", function () { dismissIncoming(true); });
+      $("btnDecline").addEventListener("click", function () { dismissIncoming(false); });
+
+      /* ================= REPLIES ================= */
+      function setReplies(list) {
+        var box = $("replies");
+        box.innerHTML = "";
+        list.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn" + (r.cls ? " " + r.cls : "");
+          b.textContent = "“" + r.text + "”";
+          b.addEventListener("click", function () { handleParentUtterance(r.text, r.intents); });
+          box.appendChild(b);
+        });
+      }
+      function checkinReplies() {
+        setReplies([
+          { text: "Haan beta, dawai kha li, khana bhi kha liya", intents: ["dawai", "khana", "theek"] },
+          { text: "Dawai kha li, khana abhi baaki hai", intents: ["dawai"] },
+          { text: "Abhi dawai bhi nahi li, khana bhi nahi khaya", intents: ["kuchnahi"] }
+        ]);
+      }
+      function reminderReplies() {
+        setReplies([
+          { text: "Haan beta, kha li", intents: ["dawai"], cls: "yes" },
+          { text: "Abhi nahi, baad me khaungi", intents: ["baadme"], cls: "no" }
+        ]);
+      }
+      function confirmReplies() {
+        setReplies([
+          { text: "Haan, bula do", intents: ["haan"], cls: "yes" },
+          { text: "Nahi nahi, main theek hoon — galti se bol diya", intents: ["nahi"], cls: "no" }
+        ]);
+      }
+
+      /* ================= CALL FLOW ================= */
+      function setCallUI(live, emg) {
+        $("idleControls").hidden = live;
+        $("liveControls").hidden = !live;
+        var st = $("callState");
+        st.className = "call-state" + (emg ? " emg" : (live ? " live" : ""));
+        st.textContent = emg ? "Emergency" : (live ? "Call chal rahi hai" : "Idle");
+        $("btnEmgNow").style.display = (live && !emg) ? "" : "none";
+      }
+      function startTimer() {
+        S.call.seconds = 0;
+        $("callSub").textContent = "Connected • 0:00";
+        S.call.timer = setInterval(function () {
+          S.call.seconds++;
+          var m = Math.floor(S.call.seconds / 60), s = S.call.seconds % 60;
+          $("callSub").textContent = "Connected • " + m + ":" + (s < 10 ? "0" : "") + s;
+        }, 1000);
+      }
+      function stopTimer() { if (S.call.timer) { clearInterval(S.call.timer); S.call.timer = null; } }
+      function beginCall(mode) {
+        if (S.call.active) return;
+        // Checker ne upar jo 10-digit daala hai, wahi number is call ke liye use karo
+        try {
+          var tn = document.getElementById("testNumber");
+          if (tn && tn.value.trim() && typeof cleanDigits === "function" && cleanDigits(tn.value).length === 10) {
+            var dd = cleanDigits(tn.value);
+            S.testNumber = dd;
+            S.parent.phone = formatPhone(dd);
+            if (S.contacts[0]) S.contacts[0].phone = dd;
+            var at = document.getElementById("activeNumText"); if (at) at.textContent = formatPhone(dd);
+            var ab = document.getElementById("activeNumBox"); if (ab) ab.classList.add("on");
+          }
+        } catch (e) {}
+        S.call.active = true; S.call.mode = mode; S.call.ended = false; S.call.alertSent = false;
+        clearTranscript();
+        setCallUI(true, false);
+        startTimer();
+        $("valCall").textContent = nowTime();
+        setTile("tileCall", "valCall", "", nowTime());
+        if (mode === "checkin") {
+          sysLine("CareCall ne " + S.parent.name + " ko call kiya — " + activeTestFormatted() + " par • " + nowTime());
+          logEvent("Check-in call shuru hui — " + activeTestFormatted() + " par");
+          setTimeout(function () {
+            if (!S.call.active) return;
+            aiSay(
+              "Namaste " + S.parent.short + ", main CareCall bol raha hoon. Aaj aap kaisi hain? Dawai kha li? Khana khaya?",
+              "नमस्ते " + S.parent.dev + ", मैं केयरकॉल बोल रहा हूँ। आज आप कैसी हैं? दवाई खा ली? खाना खाया?"
+            );
+            S.call.awaiting = "checkin";
+            checkinReplies();
+          }, 700);
+        } else if (mode === "reminder") {
+          var med = S.meds[0];
+          sysLine("Dawai reminder call — " + activeTestFormatted() + " par • " + nowTime());
+          logEvent("Reminder call shuru hui (" + med.name + ") — " + activeTestFormatted());
+          setTimeout(function () {
+            if (!S.call.active) return;
+            aiSay(
+              S.parent.short + ", " + med.time + " ho gaye hain — " + med.name + " ka time ho gaya hai. Kha li aapne?",
+              S.parent.dev + ", " + "दवाई का समय हो गया है। " + med.dev + " का समय हो गया है। खा ली आपने?"
+            );
+            S.call.awaiting = "reminder";
+            reminderReplies();
+          }, 700);
+        } else if (mode === "emergency") {
+          sysLine("Emergency demo — " + activeTestFormatted() + " par call • parent ne madad ke liye kaha");
+          logEvent("Emergency demo call shuru hui — " + activeTestFormatted(), true);
+          setTimeout(function () {
+            if (!S.call.active) return;
+            parentSayLine("Beta… main gir gayi, uth nahi pa rahi.");
+            logEvent("Parent ne kaha: “Main gir gayi”", true);
+            triggerEmergency();
+          }, 900);
+        }
+      }
+      function endCall(reason) {
+        if (!S.call.active) return;
+        stopCountdown();
+        S.call.active = false; S.call.awaiting = null; S.call.ended = true;
+        stopTimer();
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        $("speakingBar").classList.remove("on");
+        $("callSub").textContent = "Call khatm ho gayi";
+        sysLine(reason || "Call khatm — dhanyavaad");
+        logEvent("Call khatm hui");
+        setCallUI(false, false);
+      }
+      function scheduleEnd(delay) {
+        setTimeout(function () { if (S.call.active) endCall(); }, delay || 4200);
+      }
+      function markDawai(medIndex) {
+        S.status.dawai = "done";
+        if (typeof medIndex === "number" && S.meds[medIndex]) S.meds[medIndex].taken = true;
+        else S.meds.forEach(function (m) { m.taken = true; });
+        renderMeds(); refreshStatus();
+      }
+
+      /* ---------- emergency ---------- */
+      function startCountdown() {
+        stopCountdown();
+        S.call.cdLeft = 6;
+        $("countdown").classList.add("on");
+        $("cdNum").textContent = "6";
+        $("cdFill").style.width = "100%";
+        S.call.cdTimer = setInterval(function () {
+          S.call.cdLeft -= 0.2;
+          if (S.call.cdLeft <= 0) {
+            stopCountdown();
+            if (S.call.awaiting === "confirm") { parentSayLine("(koi jawab nahi)"); sendAlert("noanswer"); }
+            return;
+          }
+          $("cdNum").textContent = Math.ceil(S.call.cdLeft);
+          $("cdFill").style.width = (S.call.cdLeft / 6 * 100) + "%";
+        }, 200);
+      }
+      function stopCountdown() {
+        if (S.call.cdTimer) { clearInterval(S.call.cdTimer); S.call.cdTimer = null; }
+        $("countdown").classList.remove("on");
+      }
+      function triggerEmergency() {
+        setCallUI(true, true);
+        S.status.mood = "bad"; refreshStatus();
+        aiSay(
+          "Ghabraiye mat " + S.parent.short + ", main hoon na. Kya main abhi " + firstName() + " ko bulaun?",
+          "घबराइए मत " + S.parent.dev + ", मैं हूँ ना। क्या मैं अभी " + firstName() + " को बुलाऊँ?"
+        );
+        S.call.awaiting = "confirm";
+        confirmReplies();
+        startCountdown();
+      }
+      function sendAlert(via) {
+        if (S.call.alertSent) return;
+        S.call.alertSent = true;
+        S.call.awaiting = "alerted";
+        setReplies([]);
+        var names = S.contacts.map(function (c) { return c.name + " (" + formatPhone(c.phone) + ")"; }).join(" aur ");
+        var banner = $("emgBanner");
+        banner.classList.add("on");
+        $("emgBannerText").textContent = S.parent.name + " ne kaha: “Main gir gayi, uth nahi pa rahi.” • " + nowTime() + " • Alert " + names + " ko bhej diya gaya hai. Test number: " + activeTestFormatted();
+        renderContacts(true);
+        logEvent("EMERGENCY alert bheja gaya — " + names + (via === "noanswer" ? " (jawab na milne par auto)" : " (parent ne confirm kiya)"), true);
+        showIncoming();
+        aiSay(
+          firstName() + " ko bula diya hai, wo bas aa raha hai. Aap wahin rahiye, hiliye mat. Main call par hi hoon.",
+          firstName() + " को बुला दिया है, वह बस आ रहा है। आप वहीं रहिए, हिलिए मत। मैं कॉल पर ही हूँ।"
+        );
+        sysLine("Alert bhej diya gaya — family ke phone par call ja rahi hai", "alertline");
+      }
+      function cancelEmergency() {
+        stopCountdown();
+        S.status.mood = "done"; refreshStatus();
+        logEvent("Parent ne kaha theek hai — alert cancel (false alarm roka gaya)");
+        aiSay(
+          "Theek hai, alert nahi bhej raha. Aap aaram se baithiye. Kuch bhi ho to bas “madad” bol dijiye, main turant " + firstName() + " ko bula dunga.",
+          "ठीक है, अलर्ट नहीं भेज रहा। आप आराम से बैठिए। कुछ भी हो तो बस मदद बोल दीजिए, मैं तुरंत " + firstName() + " को बुला दूँगा।"
+        );
+        S.call.awaiting = "afteremg";
+        setReplies([{ text: "Theek hai beta, dhanyavaad", intents: ["theek"], cls: "yes" }]);
+        setCallUI(true, false);
+      }
+
+      /* ---------- intent handling ---------- */
+      function handleParentUtterance(text, intents) {
+        if (!S.call.active) return;
+        stopCountdown();
+        parentSayLine(text);
+        var has = function (i) { return intents.indexOf(i) >= 0; };
+
+        if (has("emergency")) { logEvent("Parent ne kaha: “" + text + "”", true); triggerEmergency(); return; }
+
+        if (S.call.awaiting === "confirm") {
+          if (has("haan")) { sendAlert("confirm"); return; }
+          if (has("nahi")) { cancelEmergency(); return; }
+          aiSay(
+            S.parent.short + ", bas haan ya naa bol dijiye — kya main " + firstName() + " ko bulaun?",
+            S.parent.dev + ", बस हाँ या ना बोल दीजिए — क्या मैं " + firstName() + " को बुलाऊँ?"
+          );
+          confirmReplies();
+          startCountdown();
+          return;
+        }
+
+        if (S.call.mode === "reminder" || S.call.awaiting === "reminder") {
+          if (has("dawai")) {
+            markDawai(0);
+            logEvent("Dawai confirm — " + S.meds[0].name + " li gayi");
+            aiSay(
+              "Bahut badhiya " + S.parent.short + "! " + S.meds[0].name + " note kar li. Aaram kijiye, shaam ko phir baat hogi.",
+              "बहुत बढ़िया " + S.parent.dev + "! दवाई नोट कर ली। आराम कीजिए, शाम को फिर बात होगी।"
+            );
+            waMessage("<b>" + esc(S.parent.name) + "</b> ne <b>" + esc(S.meds[0].name) + "</b> kha li hai. Reminder complete ✓", false);
+            S.call.awaiting = "done";
+            setReplies([]);
+            scheduleEnd();
+            return;
+          }
+          if (has("baadme")) {
+            S.status.dawai = "missed"; refreshStatus();
+            logEvent("Parent ne dawai baad me lene ko kaha — 15 min baad reminder dobara jayega");
+            aiSay(
+              "Theek hai, koi baat nahi. Main 15 minute baad phir yaad dila dunga, aur " + firstName() + " ko bhi bata deta hoon.",
+              "ठीक है, कोई बात नहीं। मैं पंद्रह मिनट बाद फिर याद दिला दूँगा, और " + firstName() + " को भी बता देता हूँ।"
+            );
+            waMessage("<b>Note:</b> " + esc(S.parent.name) + " ne " + esc(S.meds[0].name) + " abhi nahi li — “baad me khaungi” kaha hai. CareCall 15 minute baad dobara reminder karega.", false);
+            S.call.awaiting = "done";
+            setReplies([]);
+            scheduleEnd();
+            return;
+          }
+        }
+
+        /* check-in intents */
+        var didSomething = false;
+        if (has("dawai")) { markDawai(); logEvent("Dawai confirm — parent ne kha li"); didSomething = true; }
+        if (has("khana")) { S.status.khana = "done"; logEvent("Khana confirm — parent ne kha liya"); didSomething = true; }
+        if (has("theek")) { S.status.mood = "done"; didSomething = true; }
+        refreshStatus();
+
+        if (has("kuchnahi")) {
+          aiSay(
+            "Koi baat nahi " + S.parent.short + ", pehle " + S.meds[0].name + " kha lijiye, phir khana kha lijiye. Main " + firstName() + " ko bata deta hoon ki aaj dawai baaki hai.",
+            "कोई बात नहीं " + S.parent.dev + ", पहले दवाई खा लीजिए, फिर खाना खा लीजिए। मैं " + firstName() + " को बता देता हूँ कि आज दवाई बाकी है।"
+          );
+          waMessage("<b>Note:</b> Aaj " + esc(S.parent.name) + " ne abhi tak dawai aur khana dono nahi liye. CareCall ne yaad dila diya hai — aap bhi ek baar call karke pooch lein.", false);
+          logEvent("Family ko note bheja — dawai aur khana dono baaki");
+          S.call.awaiting = "done"; setReplies([]); scheduleEnd();
+          return;
+        }
+
+        if (didSomething) {
+          if (S.status.dawai === "done" && S.status.khana === "done") {
+            S.status.mood = "done"; refreshStatus();
+            aiSay(
+              "Bahut badhiya " + S.parent.short + "! Dawai bhi ho gayi, khana bhi. Main " + firstName() + " ko bata deta hoon ki aap bilkul theek hain. Apna khayal rakhiye!",
+              "बहुत बढ़िया " + S.parent.dev + "! दवाई भी हो गई, खाना भी। मैं " + firstName() + " को बता देता हूँ कि आप बिल्कुल ठीक हैं। अपना खयाल रखिए!"
+            );
+            waMessage("<b>Aaj ki report — " + esc(S.parent.name) + "</b><br>Dawai: li hui ✓<br>Khana: khaya hua ✓<br>Mood: theek hai ✓<br>Chinta ki koi baat nahi.", false);
+            logEvent("Family ko aaj ki summary bheji — sab theek");
+          } else if (S.status.dawai === "done") {
+            aiSay(
+              "Dawai ho gayi, bahut achha. Khana bhi time par kha lijiye " + S.parent.short + ". Main " + firstName() + " ko bata deta hoon.",
+              "दवाई हो गई, बहुत अच्छा। खाना भी समय पर खा लीजिए " + S.parent.dev + "। मैं " + firstName() + " को बता देता हूँ।"
+            );
+            waMessage("<b>Report — " + esc(S.parent.name) + ":</b> Dawai li hui ✓, khana abhi baaki hai. CareCall ne khane ki yaad dila di hai.", false);
+            logEvent("Family ko report bheji — dawai done, khana baaki");
+          } else {
+            aiSay(
+              "Achha " + S.parent.short + ", khayal rakhiye. Kuch bhi chahiye ho to bas bol dijiye.",
+              "अच्छा " + S.parent.dev + ", खयाल रखिए। कुछ भी चाहिए हो तो बस बोल दीजिए।"
+            );
+          }
+          S.call.awaiting = "done"; setReplies([]); scheduleEnd();
+          return;
+        }
+
+        /* fallback — samajh nahi aaya */
+        aiSay(
+          "Samajh gaya " + S.parent.short + ". Dawai aur khane ke baare me bata dijiye — kha liya?",
+          "समझ गया " + S.parent.dev + "। दवाई और खाने के बारे में बता दीजिए — खा लिया?"
+        );
+        if (S.call.mode === "reminder") reminderReplies(); else checkinReplies();
+      }
+
+      /* ---------- keyword intent matcher (mic ke liye) ---------- */
+      var KW = {
+        emergency: ["gir", "गिर", "madad", "मदद", "help", "saans", "सांस", "साँस", "chakkar", "चक्कर", "behosh", "बेहोश", "bachao", "बचाओ", "khoon", "खून", "uth nahi", "उठ नहीं", "uth nahin"],
+        dawai: ["dawai", "दवाई", "दवा", "goli", "गोली"],
+        khana: ["khana", "खाना", "kha liya", "खा लिया", "खा ली", "bhojan", "भोजन", "roti", "रोटी"],
+        theek: ["theek", "ठीक", "badhiya", "बढ़िया", "achha", "अच्छा"],
+        haan: ["haan", "हाँ", "हां", "yes", "bula", "बुला"],
+        nahi: ["nahi", "नहीं", "galti", "गलती", "mat bulao", "मत बुलाओ"],
+        baadme: ["baad", "बाद", "later", "abhi nahi", "अभी नहीं"]
+      };
+      function matchIntents(raw) {
+        var t = " " + String(raw).toLowerCase() + " ";
+        var out = [];
+        function any(list) { return list.some(function (w) { return t.indexOf(w) >= 0; }); }
+        if (any(KW.emergency)) { out.push("emergency"); return out; }
+        if (S.call.awaiting === "confirm") {
+          if (any(KW.nahi)) out.push("nahi");
+          else if (any(KW.haan)) out.push("haan");
+          return out;
+        }
+        if (any(KW.baadme) && S.call.awaiting === "reminder") { out.push("baadme"); return out; }
+        if (any(KW.dawai)) out.push("dawai");
+        if (any(KW.khana)) out.push("khana");
+        if (any(KW.theek)) out.push("theek");
+        if (!out.length && /kha li/.test(t)) out.push("dawai");
+        return out;
+      }
+
+      /* ================= MIC (Speech Recognition) ================= */
+      var recog = null, listening = false;
+      function setupMic() {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          $("micNote").textContent = "Is browser me voice input support nahi hai — upar wale button dabakar parent ka jawab do. (Chrome me mic chalega.)";
+          $("btnMic").disabled = true;
+          return;
+        }
+        recog = new SR();
+        recog.lang = "hi-IN";
+        recog.interimResults = false;
+        recog.maxAlternatives = 1;
+        recog.onresult = function (ev) {
+          var text = ev.results[0][0].transcript;
+          $("micNote").textContent = "Suna: “" + text + "”";
+          $("micNote").classList.remove("listening");
+          handleParentUtterance(text, matchIntents(text));
+        };
+        recog.onend = function () { listening = false; $("micNote").classList.remove("listening"); };
+        recog.onerror = function (ev) {
+          listening = false;
+          $("micNote").classList.remove("listening");
+          $("micNote").textContent = ev.error === "not-allowed"
+            ? "Mic ki permission nahi mili — browser me mic allow karo, ya button dabakar jawab do."
+            : "Mic se sun nahi paya — phir try karo ya button dabao.";
+        };
+      }
+      $("btnMic").addEventListener("click", function () {
+        if (!recog || listening) return;
+        try {
+          listening = true;
+          $("micNote").textContent = "Sun raha hoon… Hindi me bolo (jaise — “dawai kha li”)";
+          $("micNote").classList.add("listening");
+          recog.start();
+        } catch (e) { listening = false; }
+      });
+
+      /* ================= CONTROLS ================= */
+      $("btnCheckin").addEventListener("click", function () { beginCall("checkin"); });
+      $("btnReminder").addEventListener("click", function () { beginCall("reminder"); });
+      $("btnMedReminder").addEventListener("click", function () { beginCall("reminder"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      $("btnEmergency").addEventListener("click", function () { beginCall("emergency"); });
+      $("btnEmgNow").addEventListener("click", function () {
+        handleParentUtterance("Beta, main gir gayi — madad karo!", ["emergency"]);
+      });
+      $("btnEnd").addEventListener("click", function () { endCall("Call parent ne kaat di"); });
+      $("btnVoice").addEventListener("click", function () {
+        S.voice = !S.voice;
+        this.textContent = "Awaaz: " + (S.voice ? "On" : "Off");
+        this.setAttribute("aria-pressed", S.voice ? "true" : "false");
+        if (!S.voice && "speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} $("speakingBar").classList.remove("on"); }
+      });
+      $("btnReset").addEventListener("click", function () {
+        stopCountdown(); stopRing(); stopTimer();
+        if (incomingTimer) { clearTimeout(incomingTimer); incomingTimer = null; }
+        $("incoming").classList.remove("on");
+        S.call.active = false; S.call.awaiting = null; S.call.alertSent = false;
+        S.status = { dawai: "pending", khana: "pending", mood: "pending" };
+        S.meds.forEach(function (m) { m.taken = false; });
+        $("emgBanner").classList.remove("on");
+        $("valCall").textContent = "—";
+        setTile("tileCall", "valCall", "", "—");
+        $("logList").innerHTML = "<li><time>—</time><span>Demo reset ho gaya. Nayi call ka intezaar hai.</span></li>";
+        S.logStarted = false;
+        $("waChat").innerHTML = '<span class="wa-day">AAJ</span><div class="wa-msg"><span class="from">CareCall</span>Namaste! Main CareCall. <span class="pname">' + esc(S.parent.name) + '</span> ki roz ki report aur koi bhi emergency alert yahin aayega.<span class="when">subah</span></div>';
+        clearTranscript();
+        $("transcript").innerHTML = '<p class="empty">Call start karte hi yahan puri baat-cheet dikhegi — bilkul waise jaise parent sunega aur bolega.</p>';
+        $("callSub").textContent = "Call nahi chal rahi";
+        renderMeds(); renderContacts(false); refreshStatus();
+        setCallUI(false, false);
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      });
+
+      /* ================= CHECKER TEST BOX — koi bhi 10-digit ================= */
+      function setTestStatus(msg, ok) {
+        var el = $("testStatus");
+        el.textContent = msg;
+        el.className = "checker-status " + (ok ? "ok" : "err");
+      }
+      function applyTestNumber(raw, silent) {
+        var d = cleanDigits(raw);
+        if (d.length !== 10) {
+          setTestStatus("❌ Galat number — sirf 10 digit chahiye. Abhi " + d.length + " digit mile. Koi bhi 10-digit daalo, jaise 9876543210.", false);
+          $("activeNumBox").classList.remove("on");
+          return false;
+        }
+        S.testNumber = d;
+        S.parent.phone = formatPhone(d);
+        // Pehla emergency contact bhi isi test number par alert payega taaki checker apne number par check kar sake
+        if (S.contacts[0]) S.contacts[0].phone = d;
+        $("fPhone").value = d;
+        var fc1 = $("fC1Phone"); if (fc1) fc1.value = d;
+        $("testNumber").value = d;
+        $("activeNumText").textContent = formatPhone(d);
+        $("activeNumBox").classList.add("on");
+        if (!silent) setTestStatus("✅ Perfect! " + formatPhone(d) + " active ho gaya. Ab neeche koi bhi call dabao — demo isi number par chalega. Koi OTP nahi, koi asli call nahi.", true);
+        renderParent(); renderContacts(S.call.alertSent);
+        logEvent("Checker ne test number daala: " + formatPhone(d) + " — demo isi par chalega");
+        return true;
+      }
+      $("btnRandomNum").addEventListener("click", function () {
+        var prefixes = ["98", "99", "97", "96", "88", "77", "90", "81", "70"];
+        var p = prefixes[Math.floor(Math.random() * prefixes.length)];
+        var rest = "";
+        for (var i = 0; i < 8; i++) rest += Math.floor(Math.random() * 10);
+        var num = p + rest;
+        $("testNumber").value = num;
+        setTestStatus("Random number bhar diya: " + formatPhone(num) + " — ab 'Test Shuru Karo' dabao ya seedha neeche call dabao, yehi number chalega.", true);
+        applyTestNumber(num, true);
+        setTestStatus("✅ Random number active: " + formatPhone(num) + " — ab neeche Check-in ya Emergency dabakar check karo.", true);
+      });
+      $("btnTestStart").addEventListener("click", function () {
+        var v = $("testNumber").value.trim();
+        if (!v) { setTestStatus("Pehle upar box me koi bhi 10-digit number daalo — apna, ya random, koi bhi chalega.", false); $("testNumber").focus(); return; }
+        if (applyTestNumber(v)) {
+          window.scrollTo({ top: document.querySelector(".stage").offsetTop - 10, behavior: "smooth" });
+        }
+      });
+      document.querySelectorAll(".hint-num").forEach(function (b) {
+        b.addEventListener("click", function () { $("testNumber").value = b.textContent.trim(); applyTestNumber(b.textContent.trim()); });
+      });
+      $("testNumber").addEventListener("input", function () {
+        var d = cleanDigits(this.value);
+        if (d.length === 10) setTestStatus("10 digit pure ho gaye ✓ — 'Test Shuru Karo' dabao, ya number auto-active ho jayega.", true);
+        else if (d.length > 0) setTestStatus(d.length + " / 10 digit daale hain — aur " + (10 - d.length) + " digit chahiye.", false);
+        else setTestStatus("", true);
+      });
+      $("testNumber").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("btnTestStart").click(); } });
+      // Note: Agar checker bina Test Shuru dabaye seedha call dabaye, to beginCall() khud upar wala number utha leta hai — isliye alag listener nahi chahiye.
+
+      /* ================= SETUP FORM ================= */
+      $("setupForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var name = $("fName").value.trim() || "Kamla Devi";
+        S.parent.name = name;
+        var parts = name.split(" ");
+        S.parent.short = parts.length > 1 ? parts[0] + " ji" : name;
+        S.parent.dev = name === "Kamla Devi" ? "कमला जी" : S.parent.short;
+        S.parent.age = $("fAge").value || 78;
+        S.parent.city = $("fCity").value.trim() || "Jaipur";
+        var rawPhone = $("fPhone").value.trim();
+        if (rawPhone && !isValid10(rawPhone)) {
+          $("setupNote").textContent = "❌ Parent ka number 10-digit hona chahiye — koi bhi random 10-digit chalega, jaise 9876543210.";
+          $("setupNote").style.color = "var(--red-deep)";
+          $("fPhone").focus();
+          return;
+        }
+        var c1Raw = $("fC1Phone") ? $("fC1Phone").value.trim() : "";
+        var c2Raw = $("fC2Phone") ? $("fC2Phone").value.trim() : "";
+        if (c1Raw && !isValid10(c1Raw)) { $("setupNote").textContent = "❌ Contact 1 ka number 10-digit hona chahiye — koi bhi random chalega."; $("setupNote").style.color = "var(--red-deep)"; return; }
+        if (c2Raw && !isValid10(c2Raw)) { $("setupNote").textContent = "❌ Contact 2 ka number 10-digit hona chahiye — koi bhi random chalega."; $("setupNote").style.color = "var(--red-deep)"; return; }
+        $("setupNote").style.color = "";
+        if (rawPhone) { S.testNumber = cleanDigits(rawPhone); S.parent.phone = formatPhone(rawPhone); $("testNumber").value = cleanDigits(rawPhone); $("activeNumText").textContent = formatPhone(rawPhone); $("activeNumBox").classList.add("on"); }
+        else S.parent.phone = rawPhone;
+        S.meds = [
+          { name: $("fMed1").value.trim() || "BP ki goli", time: $("fMed1Time").value.trim() || "9:00 AM", dev: $("fMed1").value.trim() || "दवाई", taken: S.meds[0] ? S.meds[0].taken : false },
+          { name: $("fMed2").value.trim() || "Sugar ki goli", time: $("fMed2Time").value.trim() || "9:00 PM", dev: $("fMed2").value.trim() || "दवाई", taken: S.meds[1] ? S.meds[1].taken : false }
+        ];
+        S.contacts = [
+          { name: $("fC1").value.trim() || "Rohit", rel: $("fC1Rel").value.trim() || "Beta", phone: c1Raw ? cleanDigits(c1Raw) : S.contacts[0].phone },
+          { name: $("fC2").value.trim() || "Priya", rel: $("fC2Rel").value.trim() || "Beti", phone: c2Raw ? cleanDigits(c2Raw) : S.contacts[1].phone }
+        ];
+        renderParent(); renderMeds(); renderContacts(S.call.alertSent);
+        $("setupNote").textContent = "Setup update ho gaya — " + S.parent.name + " • " + S.parent.phone + " • Contacts: " + S.contacts.map(function(c){return c.name + " " + formatPhone(c.phone);}).join(", ") + " — ab call isi number par chalegi.";
+        logEvent("Family setup update hua — " + name + " • " + S.parent.phone);
+      });
+
+      /* ================= INIT ================= */
+      renderParent(); renderMeds(); renderContacts(false); refreshStatus();
+      setupMic();
+    </script>
+  </body>
+</html>

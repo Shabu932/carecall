@@ -21,9 +21,13 @@ CareCall calls the parent and simply *talks* to her, in Hindi:
    confirms once ("Kya main Rohit ko turant bulaun?") and then instantly alerts the
    family. If she doesn't answer at all, the family is alerted automatically.
 
-## Prototype
+## Website
 
-`index.html` is the working hackathon prototype — a one-page live demo with:
+`index.html` is the complete CareCall website — home, problem, how it works,
+features, pricing, FAQ, family setup, and the full working live demo below.
+`demo.html` keeps the original standalone prototype page.
+
+The live demo includes:
 
 - Simulated Hindi voice call (check-in, medicine reminder, emergency)
 - Live family dashboard
